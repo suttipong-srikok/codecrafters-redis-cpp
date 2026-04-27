@@ -64,8 +64,10 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     if (it == storage.end()) {
       return "$-1\r\n"; // null bulk string
     }
-    return storage[cmd[1]];
+    std::string res = storage[cmd[1]];
+    return "$" + std::to_string(res.size()) + "\r\n" + res + "\r\n";
   }
 
-  return "";
+  const std::string cnf = cmd[1] + ": command not found";
+  return "$" + std::to_string(cnf.size()) + "\r\n" + cnf + "\r\n";
 }
