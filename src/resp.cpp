@@ -92,7 +92,8 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     } else {
       {
         std::lock_guard<std::mutex> lock(kv_mutex);
-        storage[key] = {value, std::chrono::steady_clock::now()};
+        expiry_time = std::chrono::steady_clock::now() +  std::chrono::seconds(9999999999999);
+        storage[key] = {value, expiry_time};
       }
       return "+OK\r\n";
     }
