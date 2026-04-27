@@ -60,7 +60,7 @@ int main(int argc, char **argv) {
       break;
     }
     const char *response = "+PONG\r\n";
-    send(client_fd, resonse, strlen(response), 0);
+    send(client_fd, response, strlen(response), 0);
   }
   
   close(client_fd);
