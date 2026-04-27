@@ -89,6 +89,12 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
       }
 
       return "+OK\r\n";
+    } else {
+      {
+        std::lock_guard<std::mutex> lock(kv_mutex);
+        storage[key] = {value, std::chrono::steady_clock::now()};
+      }
+      return "+OK\r\n";
     }
   }  
 
