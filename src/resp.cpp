@@ -1,4 +1,7 @@
 #include "resp.hpp"
+#include <algorithm>
+#include <cctype>
+#include <mutex>
 
 std::optional<std::vector<std::string>> Resp::try_parse(std::string &input) {
   // *2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n
@@ -48,26 +51,61 @@ std::optional<std::vector<std::string>> Resp::try_parse(std::string &input) {
   return tokens;
 }
 
-std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std::string, std::string> &storage) {
-  if (cmd[0] == "PING") {
+std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std::string, std::pair<std::string, std::chrono::steady_clock::time_point>> &storage) {
+  std::mutex kv_mutex;
+  std::string cmd0 = cmd[0];
+  std::transform(cmd0.begin(), cmd0.end(), cmd0.begin(), ::toupper);
+
+  if (cmd0 == "PING") {
     return "+PONG\r\n";
   }
-  if (cmd[0] == "ECHO") {
+
+  if (cmd0 == "ECHO") {
     return "$" + std::to_string(cmd[1].size()) + "\r\n" + cmd[1] + "\r\n";
   }
-  if (cmd[0] == "SET") {
-    storage[cmd[1]] = cmd[2];
-    return "+OK\r\n";
-  }
-  if (cmd[0] == "GET") {
+
+  if (cmd0 == "SET" && cmd.size() >= 3) {
+    std::string key = cmd[1];
+    std::string value = cmd[2];
+    std::chrono::steady_clock::time_point expiry_time = std::chrono::steady_clock::time_point::max();
+
+    if (cmd.size() >= 5) {
+      std::string cmd3 = cmd[3];
+      std::transform(cmd3.begin(), cmd3.end(), cmd3.begin(), ::toupper);
+      if (cmd3 == "EX") { // second 
+        int expiry_s = std::stoi(cmd[4]);
+        expiry_time = std::chrono::steady_clock::now() + std::chrono::seconds(expiry_s);
+      } else if (cmd3 == "PX") { // millisecond
+        int expiry_ms = std::stoi(cmd[4]);
+        expiry_time = std::chrono::steady_clock::now() + std::chrono::milliseconds(expiry_ms);
+      } else {
+        std::string pnf = cmd[3] + ": parameter not found";
+        return "$" + std::to_string(pnf.size()) + "\r\n" + pnf + "\r\n";
+      }
+
+      {
+        std::lock_guard<std::mutex> lock(kv_mutex);
+        storage[key] = {value, expiry_time};
+      }
+
+      return "+OK\r\n";
+    }
+  }  
+
+  if (cmd0 == "GET") {
     auto it = storage.find(cmd[1]);
     if (it == storage.end()) {
       return "$-1\r\n"; // null bulk string
     }
-    std::string res = storage[cmd[1]];
-    return "$" + std::to_string(res.size()) + "\r\n" + res + "\r\n";
+    auto [value, expiry_time] = it->second;
+    if (std::chrono::steady_clock::now() >= expiry_time) {
+      storage.erase(it);
+      return "$-1\r\n";
+    } else {
+      return "$" + std::to_string(value.size()) + "\r\n" + value + "\r\n";
+    }
   }
 
-  const std::string cnf = cmd[1] + ": command not found";
+  const std::string cnf = cmd[0] + ": command not found";
   return "$" + std::to_string(cnf.size()) + "\r\n" + cnf + "\r\n";
 }

@@ -11,7 +11,7 @@
 #include <map>
 #include "resp.hpp"
 
-std::map<std::string, std::string> g_storage;
+std::map<std::string, std::pair<std::string, std::chrono::steady_clock::time_point>> g_storage;
 
 void handle_client(int client_fd) {
   std::string response = ""; //"+PONG\r\n";
