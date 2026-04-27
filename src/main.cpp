@@ -27,7 +27,7 @@ void handle_client(int client_fd) {
     auto cmd = resp.try_parse(str_buffer);
 
     if (cmd.has_value()) {
-      response = resp.process_cmd(cmd.value());
+      response = resp.process_cmd(cmd.value(), g_storage);
     }
     
     send(client_fd, response.c_str(), response.size(), 0);
