@@ -1,0 +1,10 @@
+#include <iostream>
+#include <optional>
+#include <vector>
+#include <string>
+
+class Resp {
+public:
+  std::optional<std::vector<std::string>> try_parse(std::string &input);
+  std::string process_cmd(const std::vector<std::string> &cmd);
+};

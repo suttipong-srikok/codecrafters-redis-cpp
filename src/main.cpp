@@ -8,14 +8,25 @@
 #include <sys/types.h>
 #include <thread>
 #include <unistd.h>
+#include "resp.hpp"
 
 void handle_client(int client_fd) {
-  std::string response = "+PONG\r\n";
+  std::string response = ""; //"+PONG\r\n";
+  Resp resp;
+
   while (true) {
     char buffer[1024] = {0};
     ssize_t bytes_received = recv(client_fd, buffer, sizeof(buffer), 0);
     if (bytes_received <= 0)
       break;
+    
+    std::string str_buffer(buffer);
+    auto cmd = resp.try_parse(str_buffer);
+
+    if (cmd.has_value()) {
+      response = resp.process_cmd(cmd.value());
+    }
+    
     send(client_fd, response.c_str(), response.size(), 0);
   }
   close(client_fd);
