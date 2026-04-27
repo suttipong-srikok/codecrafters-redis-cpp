@@ -8,7 +8,10 @@
 #include <sys/types.h>
 #include <thread>
 #include <unistd.h>
+#include <map>
 #include "resp.hpp"
+
+std::map<std::string, std::string> g_storage;
 
 void handle_client(int client_fd) {
   std::string response = ""; //"+PONG\r\n";

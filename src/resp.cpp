@@ -48,12 +48,23 @@ std::optional<std::vector<std::string>> Resp::try_parse(std::string &input) {
   return tokens;
 }
 
-std::string Resp::process_cmd(const std::vector<std::string> &cmd) {
+std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std::string, std::string> &storage) {
   if (cmd[0] == "PING") {
     return "+PONG\r\n";
   }
   if (cmd[0] == "ECHO") {
     return "$" + std::to_string(cmd[1].size()) + "\r\n" + cmd[1] + "\r\n";
+  }
+  if (cmd[0] == "SET") {
+    storage[cmd[1]] = cmd[2];
+    return "+OK\r\n";
+  }
+  if (cmd[0] == "GET") {
+    auto it = storage.find(cmd[1]);
+    if (it == storage.end()) {
+      return "$-1\r\n"; // null bulk string
+    }
+    return storage[cmd[1]];
   }
 
   return "";

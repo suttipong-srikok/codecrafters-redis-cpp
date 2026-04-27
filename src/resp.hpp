@@ -2,9 +2,10 @@
 #include <optional>
 #include <vector>
 #include <string>
+#include <map>
 
 class Resp {
 public:
   std::optional<std::vector<std::string>> try_parse(std::string &input);
-  std::string process_cmd(const std::vector<std::string> &cmd);
+  std::string process_cmd(const std::vector<std::string> &cmd, std::map<std::string, std::string> &storage);
 };
