@@ -130,7 +130,7 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     start = stoi(cmd[2]);
     stop = stoi(cmd[3]);
     std::vector<std::string> sv = store[cmd[1]], ev;
-    for (int i = start; i < stop - start; i++) {
+    for (int i = start; i < stop - start + 1; i++) {
       ev.push_back(sv[i]);
     }
 
