@@ -137,10 +137,10 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     }
 
     if (start < 0) {
-      start = sv.size() - start;
+      start = sv.size() + start;
     }
     if (stop < 0) {
-      stop = sv.size() - stop;
+      stop = sv.size() + stop;
     }
 
     if (stop > sv.size() - 1) {
