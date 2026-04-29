@@ -119,12 +119,10 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     std::lock_guard<std::mutex> lock(kv_mutex);    
     //store[cmd[1]] =  cmd[2] + "\n";
     //size_t list_size = std::count(store[cmd[1]].begin(), store[cmd[1]].end(), '\n');
-    std::list<std::string> elist;
     for (int i = 2; i < cmd.size(); i++) {
-      elist.push_back(cmd[i]);
+      store[cmd[1]].push_back(cmd[i]);
     }    
-    store[cmd[1]] = elist;
-    return ":" + std::to_string(elist.size()) + "\r\n";
+    return ":" + std::to_string(store[cmd[1]].size()) + "\r\n";
   }
 
   const std::string cnf = cmd[0] + ": command not found";
