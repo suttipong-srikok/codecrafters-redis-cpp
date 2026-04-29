@@ -53,7 +53,7 @@ std::optional<std::vector<std::string>> Resp::try_parse(std::string &input) {
 
 std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std::string, 
   std::pair<std::string, std::chrono::steady_clock::time_point>> &storage, 
-  std::map<std::string, std::list<std::string>> &store) {
+  std::map<std::string, std::vector<std::string>> &store) {
   std::mutex kv_mutex;
   std::string cmd0 = cmd[0];
   std::transform(cmd0.begin(), cmd0.end(), cmd0.begin(), ::toupper);
@@ -129,12 +129,12 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     int start = 0, stop = 0;
     start = stoi(cmd[2]);
     stop = stoi(cmd[3]);
-    std::vector<std::string> ev;
-    for (int i = start + 2; i < cmd.size(); i++) {
-      ev.push_back(cmd[i]);
+    std::vector<std::string> sv = store[cmd[1]], ev;
+    for (int i = start; i < sv.size() - stop; i++) {
+      ev.push_back(sv[i]);
     }
 
-    std::string output = "*" + std::to_string(ev.size()) +"\r\n";
+    std::string output = "*" + std::to_string(ev.size()) + "\r\n";
     for (auto i : ev) {
       output += "$" + std::to_string(i.size()) + "\r\n" + i + "\r\n";
     }
