@@ -52,7 +52,8 @@ std::optional<std::vector<std::string>> Resp::try_parse(std::string &input) {
 }
 
 std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std::string, 
-  std::pair<std::string, std::chrono::steady_clock::time_point>> &storage, std::map<std::string, std::string> &store) {
+  std::pair<std::string, std::chrono::steady_clock::time_point>> &storage, 
+  std::map<std::string, std::list<std::string>> &store) {
   std::mutex kv_mutex;
   std::string cmd0 = cmd[0];
   std::transform(cmd0.begin(), cmd0.end(), cmd0.begin(), ::toupper);
@@ -115,10 +116,15 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
   }
 
   if (cmd0 == "RPUSH" && cmd.size() >= 3) {
-    std::lock_guard<std::mutex> lock(kv_mutex);
-    store[cmd[1]] +=  cmd[2] + "\n";
-    size_t list_size = std::count(store[cmd[1]].begin(), store[cmd[1]].end(), '\n');
-    return ":" + std::to_string(list_size) + "\r\n";
+    std::lock_guard<std::mutex> lock(kv_mutex);    
+    //store[cmd[1]] =  cmd[2] + "\n";
+    //size_t list_size = std::count(store[cmd[1]].begin(), store[cmd[1]].end(), '\n');
+    std::list<std::string> elist;
+    for (int i = 2; i < cmd.size() - 1; i++) {
+      elist.push_back(cmd[i]);
+    }    
+    store[cmd[1]] = elist;
+    return ":" + std::to_string(elist.size()) + "\r\n";
   }
 
   const std::string cnf = cmd[0] + ": command not found";
