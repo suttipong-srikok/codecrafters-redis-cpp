@@ -146,7 +146,7 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     if (stop < 0) {
       stop = sv.size() + stop;
       if (stop <= start) {
-        stop = start + 1;
+        return "*0\r\n";
       }
     }
 
