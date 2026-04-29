@@ -132,6 +132,10 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
 
     std::vector<std::string> sv = store[cmd[1]], ev;
 
+    if (sv.size() == 0) {
+      return "*0\r\n";
+    }
+
     if (stop > sv.size() - 1) {
       stop = sv.size() - 1;
     }
