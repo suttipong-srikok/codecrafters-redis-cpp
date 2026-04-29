@@ -125,6 +125,21 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     return ":" + std::to_string(store[cmd[1]].size()) + "\r\n";
   }
 
+  if (cmd0 == "LRANGE" && cmd.size() == 4) {
+    int start = 0, stop = 0;
+    start = stoi(cmd[2]);
+    stop = stoi(cmd[3]);
+    std::vector<std::string> ev;
+    for (int i = start + 2; i < cmd.size(); i++) {
+      ev.push_back(cmd[i]);
+    }
+
+    std::string output = "*" + std::to_string(ev.size()) +"\r\n";
+    for (auto i : ev) {
+      output += "$" + std::to_string(i.size()) + "\r\n" + i + "\r\n";
+    }
+  }
+
   const std::string cnf = cmd[0] + ": command not found";
   return "$" + std::to_string(cnf.size()) + "\r\n" + cnf + "\r\n";
 }
