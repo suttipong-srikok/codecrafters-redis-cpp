@@ -51,7 +51,8 @@ std::optional<std::vector<std::string>> Resp::try_parse(std::string &input) {
   return tokens;
 }
 
-std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std::string, std::pair<std::string, std::chrono::steady_clock::time_point>> &storage) {
+std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std::string, 
+  std::pair<std::string, std::chrono::steady_clock::time_point>> &storage, std::map<std::string, std::string> &store) {
   std::mutex kv_mutex;
   std::string cmd0 = cmd[0];
   std::transform(cmd0.begin(), cmd0.end(), cmd0.begin(), ::toupper);
@@ -111,6 +112,13 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     } else {
       return "$" + std::to_string(value.size()) + "\r\n" + value + "\r\n";
     }
+  }
+
+  if (cmd0 == "RPUSH" && cmd.size() >= 3) {
+    std::lock_guard<std::mutex> lock(kv_mutex);
+    store[cmd[1]] +=  cmd[2] + "\n";
+    size_t list_size = std::count(store[cmd[1]].begin(), store[cmd[1]].end(), '\n');
+    return ":" + std::to_string(list_size) + "\r\n";
   }
 
   const std::string cnf = cmd[0] + ": command not found";
