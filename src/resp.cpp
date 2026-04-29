@@ -138,9 +138,16 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
 
     if (start < 0) {
       start = sv.size() + start;
+      if (start < 0) {
+        start = 0;
+      }
     }
+
     if (stop < 0) {
       stop = sv.size() + stop;
+      if (stop <= start) {
+        stop = start + 1;
+      }
     }
 
     if (stop > sv.size() - 1) {
