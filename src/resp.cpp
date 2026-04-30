@@ -205,7 +205,8 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
       {
         std::lock_guard<std::mutex> lock(kv_mutex);
         for (int i = 2; i < cmd.size(); i++) {
-          store[cmd[1]].push_back(cmd[i]);
+          // front insertion
+          store[cmd[1]].insert(store[cmd[1]].begin(), cmd[i]);
         }
       }
       return ":" + std::to_string(store[cmd[1]].size()) + "\r\n";
