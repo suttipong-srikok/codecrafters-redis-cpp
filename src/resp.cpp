@@ -243,6 +243,7 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     for (auto i : ev) {
       output += "$" + std::to_string(i.size()) + "\r\n" + i + "\r\n";
     }
+    return output;
   }
 
   const std::string cnf = cmd[0] + ": command not found";
