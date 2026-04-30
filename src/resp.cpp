@@ -208,7 +208,7 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
           store[cmd[1]].push_back(cmd[i]);
         }
       }
-      return ":" + std::to_string(cmd[1].size()) + "\r\n";
+      return ":" + std::to_string(store[cmd[1]].size()) + "\r\n";
     }
   }
 
