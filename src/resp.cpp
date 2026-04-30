@@ -227,6 +227,24 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     return "$" + std::to_string(ev[0].size()) + "\r\n" + ev[0] + "\r\n";
   }
 
+  if (cmd0 == "LPOP" && cmd.size() == 3) {
+    std::vector<std::string> ev;
+    if (!store[cmd[2]].empty()) {
+      std::lock_guard<std::mutex> lock(kv_mutex);
+      int cmdno = std::stoi(cmd[2]);
+      if (cmdno > 0) {
+        for (int i = 0; i < cmdno; i++) {
+          ev.push_back(*store[cmd[1]].begin());
+          store[cmd[1]].erase(store[cmd[1]].begin());
+        }
+      }      
+    }
+    std::string output = "*" + std::to_string(ev.size()) + "\r\n";
+    for (auto i : ev) {
+      output += "$" + std::to_string(i.size()) + "\r\n" + i + "\r\n";
+    }
+  }
+
   const std::string cnf = cmd[0] + ": command not found";
   return "$" + std::to_string(cnf.size()) + "\r\n" + cnf + "\r\n";
 }
