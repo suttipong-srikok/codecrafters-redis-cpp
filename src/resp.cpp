@@ -229,9 +229,9 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
 
   if (cmd0 == "LPOP" && cmd.size() == 3) {
     std::vector<std::string> ev;
-    if (!store[cmd[2]].empty()) {
-      std::lock_guard<std::mutex> lock(kv_mutex);
-      int cmdno = std::stoi(cmd[2]);
+    std::lock_guard<std::mutex> lock(kv_mutex);
+    if (!store[cmd[1]].empty()) {      
+      int cmdno = std::stoi(cmd[2]);      
       if (cmdno > 0) {
         for (int i = 0; i < cmdno; i++) {
           ev.push_back(*store[cmd[1]].begin());
