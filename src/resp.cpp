@@ -204,7 +204,7 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     } catch (const std::invalid_argument& e) {      
       {
         std::lock_guard<std::mutex> lock(kv_mutex);
-        for (int i = 2; i < store[cmd[1]].size(); i++) {
+        for (int i = 2; i < cmd.size(); i++) {
           store[cmd[1]].push_back(cmd[i]);
         }
       }
