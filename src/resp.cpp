@@ -213,6 +213,10 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     }
   }
 
+  if (cmd0 == "LLEN" && cmd.size() == 2) {
+    return ":" + std::to_string(store[cmd[1]].size()) + "\r\n";
+  }
+
   const std::string cnf = cmd[0] + ": command not found";
   return "$" + std::to_string(cnf.size()) + "\r\n" + cnf + "\r\n";
 }
