@@ -165,6 +165,53 @@ std::string Resp::process_cmd(const std::vector<std::string> &cmd, std::map<std:
     return output;
   }
 
+  if (cmd0 == "LPUSH" && cmd.size() >= 3) {
+    // cmd[2]
+    int start = 0, stop = 0;
+    try {
+      start = std::stoi(cmd[2]);
+      stop = std::stoi(cmd[3]);
+
+      std::vector<std::string> sv =  store[cmd[1]], ev;
+
+      if (sv.size() == 0) {
+        return "*0\r\n";
+      }
+      if (start < 0) {
+        start = sv.size() + start;
+        if (start < 0) {
+          start = 0;
+        }
+      }
+      if (stop < 0) {
+        stop = sv.size() + stop;
+        if (stop <= start) {
+          return "*0\r\n";
+        }
+      }
+      if (stop > sv.size() - 1) {
+        stop = sv.size() - 1;
+      }
+      for (int i = start; i <= stop; i++) {
+        ev.push_back(sv[i]);
+      }
+
+      std::string output = "*" + std::to_string(ev.size()) + "\r\n";
+      for (auto i : ev) {
+        output += "$" + std::to_string(i.size()) + "\r\n" + i + "\r\n";
+      }
+      return output;
+    } catch (const std::invalid_argument& e) {      
+      {
+        std::lock_guard<std::mutex> lock(kv_mutex);
+        for (int i = 2; i < store[cmd[1]].size(); i++) {
+          store[cmd[1]].push_back(cmd[i]);
+        }
+      }
+      return std::to_string(cmd[1].size()) + "\r\n";
+    }
+  }
+
   const std::string cnf = cmd[0] + ": command not found";
   return "$" + std::to_string(cnf.size()) + "\r\n" + cnf + "\r\n";
 }
